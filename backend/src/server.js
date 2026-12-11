@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -19,18 +20,24 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 
+// Trust the Render proxy so rate limiting can identify client IPs correctly.
+app.set("trust proxy", 1);
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+
 app.use(
   cors({
     origin: (process.env.CLIENT_URL || "http://localhost:5173").split(","),
     credentials: true,
   })
 );
+
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
 app.use("/api/auth", authRoutes);
 app.use("/api/authority", protect, authorityRoutes);
 app.use("/api/maintenance", protect, maintenanceRoutes);
@@ -43,8 +50,13 @@ app.use(notFound);
 app.use(errorHandler);
 
 const port = process.env.PORT || 5000;
+
 connectDB()
-  .then(() => app.listen(port, () => console.log(`API running on http://localhost:${port}`)))
+  .then(() =>
+    app.listen(port, () =>
+      console.log(`API running on http://localhost:${port}`)
+    )
+  )
   .catch((err) => {
     console.error("Failed to start:", err.message);
     process.exit(1);
