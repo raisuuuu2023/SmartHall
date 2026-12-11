@@ -15,7 +15,7 @@ import {
 
 import { request, BASE_URL } from "../../api/apiClient";
 
-const API_ORIGIN = BASE_URL.replace(/\/api$/, "");
+const API_ORIGIN = BASE_URL.replace(/\/api\/?$/, "");
 
 function getImageUrl(url) {
   if (!url) return null;
@@ -26,14 +26,16 @@ function getImageUrl(url) {
     return url;
   }
 
-  return `${API_ORIGIN}${url}`;
+  return `${API_ORIGIN}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
 function InfoRow({ label, value }) {
   return (
-    <div className="flex justify-between py-1.5 text-sm">
+    <div className="flex justify-between gap-4 py-1.5 text-sm">
       <span className="text-slate-500">{label}</span>
-      <span className="font-medium text-slate-800">{value}</span>
+      <span className="text-right font-medium text-slate-800">
+        {value || "Not set"}
+      </span>
     </div>
   );
 }
@@ -264,7 +266,7 @@ export default function StudentProfilePage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                profile.full_name.charAt(0)
+                profile.full_name?.charAt(0) || "U"
               )}
             </div>
 
@@ -375,6 +377,21 @@ export default function StudentProfilePage() {
           <InfoRow
             label="Assigned Hall"
             value={profile.hall_name || "Not assigned"}
+          />
+
+          <InfoRow
+            label="Department"
+            value={profile.department}
+          />
+
+          <InfoRow
+            label="Block"
+            value={profile.block}
+          />
+
+          <InfoRow
+            label="Room Number"
+            value={profile.room_number}
           />
         </div>
       </div>
