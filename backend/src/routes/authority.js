@@ -116,6 +116,7 @@ router.get(
 
 /**
  * GET /authority/complaints/:id
+ * Returns complaint details and student-uploaded attachments.
  */
 router.get(
   "/complaints/:id",
@@ -138,7 +139,18 @@ router.get(
       throw new HttpError(404, "Complaint not found.");
     }
 
-    res.json(rows[0]);
+    const [files] = await pool.query(
+      `SELECT file_url
+       FROM complaint_attachments
+       WHERE complaint_id = ?
+       ORDER BY id`,
+      [req.params.id]
+    );
+
+    res.json({
+      ...rows[0],
+      attachments: files.map((file) => file.file_url),
+    });
   })
 );
 

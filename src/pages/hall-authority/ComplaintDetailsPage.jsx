@@ -15,7 +15,6 @@ import {
   RotateCcw,
   ShieldCheck,
   MapPin,
-  Home,
 } from "lucide-react";
 
 import {
@@ -371,6 +370,14 @@ export default function ComplaintDetailsPage() {
     complaint.location_block ||
     complaint.location_room_number;
 
+  const apiOrigin = (
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+  ).replace(/\/api\/?$/, "");
+
+  const attachments = Array.isArray(complaint.attachments)
+    ? complaint.attachments
+    : [];
+
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <Link
@@ -428,6 +435,42 @@ export default function ComplaintDetailsPage() {
           />
         </div>
       </div>
+
+      {/* Complaint Photos */}
+      {attachments.length > 0 && (
+        <DetailSection title="Complaint Photos" icon={FileText}>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {attachments.map((photo, index) => {
+              const imageUrl = photo.startsWith("http")
+                ? photo
+                : `${apiOrigin}${photo.startsWith("/") ? "" : "/"}${photo}`;
+
+              return (
+                <a
+                  key={`${photo}-${index}`}
+                  href={imageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group overflow-hidden rounded-xl border border-slate-200"
+                >
+                  <img
+                    src={imageUrl}
+                    alt={`Complaint attachment ${index + 1}`}
+                    loading="lazy"
+                    className="h-40 w-full object-cover transition duration-200 group-hover:scale-105"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  <p className="bg-slate-50 px-3 py-2 text-center text-xs text-slate-500">
+                    View Photo {index + 1}
+                  </p>
+                </a>
+              );
+            })}
+          </div>
+        </DetailSection>
+      )}
 
       {/* Student information */}
       <DetailSection title="Student Information" icon={User}>
